@@ -5,6 +5,7 @@ LICENSE
 README.md
 THIRD-PARTY.txt
 docs/BUILDING.md
+docs/tempoaxis.png
 installer/setup.cpp
 installer/setup.rc.in
 runtime/Bridge.lua

@@ -4,6 +4,8 @@ TempoAxis 是一款用于 Windows 版 DaVinci Resolve 的非官方剪辑页扩�
 
 [下载最新版本](https://github.com/luoluohi/TempoAxis/releases/latest) · [构建与测试](docs/BUILDING.md) · [许可证](LICENSE)
 
+![DaVinci Resolve 剪辑页中的 TempoAxis，右侧为乐谱检查器和段落列表，下方为小节与视频帧双时间尺](docs/tempoaxis.png)
+
 ## 运行环境
 
 | 项目 | 说明 |

@@ -54,7 +54,7 @@ try {
         return $to
     }
     $release=[ordered]@{'TempoAxisSetup.exe'=$exe}
-    foreach ($path in 'README.md','LICENSE','THIRD-PARTY.txt','docs/BUILDING.md'){
+    foreach ($path in 'README.md','LICENSE','THIRD-PARTY.txt','docs/BUILDING.md','docs/tempoaxis.png'){
         $release[$path]=Join-Path $root $path
     }
     $source=[ordered]@{}
