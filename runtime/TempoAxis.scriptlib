@@ -1,0 +1,45 @@
+-- TempoAxis · Windows x64. Resolve loads this file in several Lua contexts.
+-- Only its own Qt desktop process is eligible. Return immediately after enqueue.
+if not (ffi and ffi.cdef and ffi.C and ffi.cast) then return end
+local function boot()
+    ffi.cdef[[
+        unsigned long GetModuleFileNameW(void*, uint16_t*, unsigned long);
+        unsigned long GetEnvironmentVariableW(const uint16_t*,uint16_t*,unsigned long);
+        void *GetModuleHandleW(const uint16_t*);
+        void *GetProcAddress(void*,const char*);
+        void *LoadLibraryExW(const uint16_t*,void*,unsigned long);
+        int FreeLibrary(void*);
+    ]]
+    local win=ffi.C
+    local function append(buf,n,s)
+        for j=1,#s do buf[n+j-1]=s:byte(j) end
+        buf[n+#s]=0
+        return buf
+    end
+    local function wide(s)
+        return append(ffi.new("uint16_t[?]",#s+1),0,s)
+    end
+    local path=ffi.new("uint16_t[32768]")
+    local n=tonumber(win.GetModuleFileNameW(nil,path,32768))
+    if n<12 or n>=32768 then return end
+    local ending="\\resolve.exe"
+    for i=1,#ending do
+        local c=path[n-#ending+i-1]
+        if c>127 or string.char(c):lower()~=ending:sub(i,i) then return end
+    end
+    local core=win.GetModuleHandleW(wide("Qt5Core.dll"))
+    if core==nil or win.GetModuleHandleW(wide("Qt5Widgets.dll"))==nil then return end
+    local version=win.GetProcAddress(core,"qVersion")
+    if version==nil or ffi.string(ffi.cast("const char* (*)()",version)())~="5.15.2" then return end
+    n=tonumber(win.GetEnvironmentVariableW(wide("LOCALAPPDATA"),path,32768))
+    local relative="\\TempoAxis\\Runtime\\TempoAxis.dll"
+    if n<3 or n+#relative>=32768 then return end
+    local dll=win.LoadLibraryExW(append(path,n,relative),nil,0x1100)
+    if dll==nil then error("TempoAxis.dll unavailable") end
+    local entry=win.GetProcAddress(dll,"TempoAxisStart")
+    local queued=entry~=nil and ffi.cast("int (*)()",entry)()==1
+    win.FreeLibrary(dll)
+    if not queued then error("Qt UI not ready") end
+end
+local ok,why=pcall(boot)
+if not ok and print then print("TempoAxis: "..tostring(why)) end

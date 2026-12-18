@@ -1,0 +1,10 @@
+-- Workspace > Scripts > TempoAxis. Execute the same idempotent entry point
+-- in the Resolve GUI Lua context, even when Workspace uses fuscript.exe.
+local host=resolve or (bmd and bmd.scriptapp("Resolve"))
+if not host then print("TempoAxis: open the Resolve Edit page first.") return end
+local app=host:Fusion()
+if not app then print("TempoAxis: Fusion is not ready.") return end
+app:Execute([==[
+local ffi=ffi or require("ffi")
+@STARTUP_LUA@
+]==])
